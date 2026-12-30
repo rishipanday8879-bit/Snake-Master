@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Snake Master</title>
+<style>
+body{margin:0;background:#0d0d26;color:white;text-align:center;font-family:Arial;overflow:hidden}
+h2{margin:10px}
+canvas{background:#111133;display:block;margin:auto;border:2px solid #00cc00;touch-action:none}
+button{background:#00cc00;color:white;border:0;padding:15px 40px;font-size:22px;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<h2>🐍 Snake Master</h2>
+<h3 id="score">Score: 0 &nbsp; High Score: 0</h3>
+<canvas id="game" width="360" height="480"></canvas>
+<p>Swipe karo ya Arrow key dabao</p>
+<button id="restart" style="display:none" onclick="reset()">RESTART</button>
+
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');
+const CELL=30, W=12, H=16;
+let snake,dir,nextDir,food,score,speed,timer,over;
+let high=localStorage.getItem('snakeHigh')||0;
+
+function spawn(){food={x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*H)}}
+function reset(){
+ snake=[{x:6,y:8},{x:5,y:8},{x:4,y:8}];
+ dir={x:0,y:0};nextDir={x:0,y:0};score=0;speed=180;over=false;
+ document.getElementById('restart').style.display='none';
+ spawn();updateScore();draw();
+ clearInterval(timer);timer=setInterval(update,speed);
+}
+function updateScore(){
+ document.getElementById('score').innerHTML=`Score: ${score} &nbsp; High Score: ${high}`;
+}
+function gameOver(){
+ over=true;clearInterval(timer);
+ document.getElementById('restart').style.display='inline-block';
+ x.fillStyle='white';x.font='bold 36px Arial';x.textAlign='center';
+ x.fillText('GAME OVER!',180,220);
+ x.font='24px Arial';x.fillText('Score: '+score,180,260);
+}
+function update(){
+ dir=nextDir;
+ if(dir.x==0&&dir.y==0)return;
+ let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(head.x<0||head.x>=W||head.y<0||head.y>=H||snake.some(s=>s.x==head.x&&s.y==head.y)){
+   gameOver();return;
+ }
+ snake.unshift(head);
+ if(head.x==food.x&&head.y==food.y){
+   score+=1;
+   if(score>high){high=score;localStorage.setItem('snakeHigh',high)}
+   speed=Math.max(70,speed-5);
+   clearInterval(timer);timer=setInterval(update,speed);
+   spawn();updateScore();
+ }else snake.pop();
+ draw();
+}
+function draw(){
+ x.fillStyle='#111133';x.fillRect(0,0,360,480);
+ // Apple
+ let ax=food.x*CELL,ay=food.y*CELL;
+ x.font='26px Arial';x.textAlign='left';x.fillText('🍎',ax+2,ay+26);
+ // Snake strip
+ x.strokeStyle='#00d900';x.lineWidth=20;x.lineCap='round';x.lineJoin='round';
+ x.beginPath();
+ snake.forEach((s,i)=>{
+   let px=s.x*CELL+15,py=s.y*CELL+15;
+   i==0?x.moveTo(px,py):x.lineTo(px,py);
+ });
+ x.stroke();
+ // Head eyes
+ let hx=snake[0].x*CELL,hy=snake[0].y*CELL;
+ x.fillStyle='black';
+ x.beginPath();x.arc(hx+10,hy+12,3,0,7);x.arc(hx+20,hy+12,3,0,7);x.fill();
+}
+let tx,ty;
+c.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
+c.addEventListener('touchend',e=>{
+ let dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.abs(dx)<30&&Math.abs(dy)<30)return;
+ let n=Math.abs(dx)>Math.abs(dy)?{x:dx>0?1:-1,y:0}:{x:0,y:dy>0?1:-1};
+ if(!(dir.x==-n.x&&dir.y==-n.y))nextDir=n;
+});
+document.addEventListener('keydown',e=>{
+ let n={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}}[e.key];
+ if(n&&!(dir.x==-n.x&&dir.y==-n.y))nextDir=n;
+});
+reset();
+</script>
+</body>
+</html>
