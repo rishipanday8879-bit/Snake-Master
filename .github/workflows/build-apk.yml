@@ -15,7 +15,7 @@ jobs:
       - name: Build APK
         uses: digreatbrian/buildozer-action@v2
         with:
-          workdir: .
+         work-dir: .
           buildozer_version: stable
           command: buildozer android debug
 
@@ -24,3 +24,4 @@ jobs:
         with:
           name: Snake-Master-APK
           path: bin/*.apk
+          
