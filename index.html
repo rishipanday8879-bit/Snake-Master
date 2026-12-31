@@ -13,13 +13,13 @@ button{background:#00cc00;color:white;border:0;padding:15px 40px;font-size:22px;
 <body>
 <h2>🐍 Snake Master</h2>
 <h3 id="score">Score: 0 &nbsp; High Score: 0</h3>
-<canvas id="game" width="360" height="480"></canvas>
+<canvas id="game" width="360" height="340"></canvas>
 <p>Swipe karo ya Arrow key dabao</p>
-<button id="restart" style="display:none" onclick="reset()">RESTART</button>
+<button id="restart" style="display:block" onclick="reset()">RESTART</button>
 
 <script>
 const c=document.getElementById('game'),x=c.getContext('2d');
-const CELL=30, W=12, H=16;
+const CELL=30, W=12, H=11;
 let snake,dir,nextDir,food,score,speed,timer,over;
 let high=localStorage.getItem('snakeHigh')||0;
 
@@ -27,7 +27,7 @@ function spawn(){food={x:Math.floor(Math.random()*W),y:Math.floor(Math.random()*
 function reset(){
  snake=[{x:6,y:8},{x:5,y:8},{x:4,y:8}];
  dir={x:0,y:0};nextDir={x:0,y:0};score=0;speed=180;over=false;
- document.getElementById('restart').style.display='none';
+ document.getElementById('restart').style.display='block';
  spawn();updateScore();draw();
  clearInterval(timer);timer=setInterval(update,speed);
 }
