@@ -84,11 +84,7 @@ c.addEventListener('touchend',e=>{
  let n=Math.abs(dx)>Math.abs(dy)?{x:dx>0?1:-1,y:0}:{x:0,y:dy>0?1:-1};
  if(!(dir.x==-n.x&&dir.y==-n.y))nextDir=n;
 });
-document.addEventListener('keydown',e=>{
- let n={ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}}[e.key];
- if(n&&!(dir.x==-n.x&&dir.y==-n.y))nextDir=n;
-});
-reset();
+document.addEventListener('keydown'
 </script>
 </body>
 </html>
