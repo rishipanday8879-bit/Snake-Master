@@ -1,4 +1,4 @@
-const CACHE = 'snake-master-v6';
+const CACHE = 'snake-master-v7';
 const FILES = [
   './',
   'index.html',
