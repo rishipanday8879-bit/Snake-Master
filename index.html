@@ -10,22 +10,20 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0a0a23;color:#fff;text-align:center;touch-action:none;overflow:hidden}
-h1{font-size:30px;padding:12px 0 8px}
+h1{font-size:30px;padding:10px 0 6px}
 .score{font-size:20px;font-weight:bold;padding-bottom:10px}
-button{background:#00c800;color:#fff;border:0;border-radius:10px;width:55vw;padding:12px;font-size:20px;font-weight:bold;margin-bottom:12px}
-canvas{background:#101038;border:3px solid #00c800;display:block;margin:auto;width:98vw;height:58vh}
-p{padding:12px;font-size:18px}
+button{display:none;background:#00c800;color:#fff;border:0;border-radius:10px;width:55vw;padding:12px;font-size:20px;font-weight:bold;margin:0 auto 12px}
+canvas{background:#101038;border:3px solid #00c800;display:block;margin:auto;width:99vw;height:72vh}
 </style>
 </head>
 <body>
 <h1>🐍 Snake Master</h1>
 <div class="score">Score: <span id="score">0</span>&nbsp;&nbsp; High Score: <span id="best">0</span></div>
-<button onclick="start()">Restart</button>
-<canvas id="game" width="400" height="520"></canvas>
-<p>Swipe karo ya Arrow key dabao</p>
+<button id="restart" onclick="start()">Restart</button>
+<canvas id="game" width="400" height="600"></canvas>
 <script>
 const c=document.getElementById("game"),x=c.getContext("2d");
-const S=26,COLS=15,ROWS=20;
+const S=26,COLS=15,ROWS=23;
 let snake,food,dx,dy,score,timer,over,audio;
 let best=localStorage.getItem("snakeBest")||0;
 document.getElementById("best").textContent=best;
@@ -39,21 +37,24 @@ function sound(f,t){
 }
 function place(){food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}
 function draw(){
- x.fillStyle="#101038";x.fillRect(0,0,400,520);
- x.font="38px Arial";x.fillText("🍎",food.x*S-4,food.y*S+30);
+ x.fillStyle="#101038";x.fillRect(0,0,400,600);
+ x.font="28px Arial";x.fillText("🍎",food.x*S,food.y*S+24);
  x.strokeStyle="#00e000";x.lineWidth=25;x.lineCap="round";x.lineJoin="round";
  x.beginPath();
  snake.forEach((p,i)=>{let a=p.x*S+13,b=p.y*S+13;i?x.lineTo(a,b):x.moveTo(a,b)});
  x.stroke();
  let h=snake[0],a=h.x*S+13,b=h.y*S+13;
+ let px=-dy,py=dx;
+ let e1x=a+dx*6+px*7,e1y=b+dy*6+py*7;
+ let e2x=a+dx*6-px*7,e2y=b+dy*6-py*7;
  x.fillStyle="#fff";
- x.beginPath();x.arc(a-7+dx*6,b-7+dy*6,6,0,7);x.arc(a+7+dx*6,b-7+dy*6,6,0,7);x.fill();
+ x.beginPath();x.arc(e1x,e1y,6,0,7);x.arc(e2x,e2y,6,0,7);x.fill();
  x.fillStyle="#000";
- x.beginPath();x.arc(a-7+dx*8,b-7+dy*8,3,0,7);x.arc(a+7+dx*8,b-7+dy*8,3,0,7);x.fill();
+ x.beginPath();x.arc(e1x+dx*3,e1y+dy*3,3,0,7);x.arc(e2x+dx*3,e2y+dy*3,3,0,7);x.fill();
  if(over){
   x.fillStyle="#fff";x.textAlign="center";
-  x.font="bold 44px Arial";x.fillText("GAME OVER!",200,260);
-  x.font="28px Arial";x.fillText("Score: "+score,200,310);
+  x.font="bold 44px Arial";x.fillText("GAME OVER!",200,300);
+  x.font="28px Arial";x.fillText("Score: "+score,200,350);
   x.textAlign="left";
  }
 }
@@ -62,6 +63,7 @@ function step(){
  if(h.x<0||h.y<0||h.x>=COLS||h.y>=ROWS||snake.some(p=>p.x==h.x&&p.y==h.y)){
   over=true;clearInterval(timer);sound(150,0.5);
   if(navigator.vibrate)navigator.vibrate(200);
+  document.getElementById("restart").style.display="block";
   if(score>best){best=score;localStorage.setItem("snakeBest",best);document.getElementById("best").textContent=best}
   draw();return;
  }
@@ -70,8 +72,9 @@ function step(){
  document.getElementById("score").textContent=score;draw();
 }
 function start(){
- snake=[{x:7,y:10},{x:7,y:11},{x:7,y:12},{x:7,y:13},{x:7,y:14},{x:7,y:15}];
+ snake=[{x:7,y:11},{x:7,y:12},{x:7,y:13},{x:7,y:14},{x:7,y:15},{x:7,y:16}];
  dx=0;dy=-1;score=0;over=false;
+ document.getElementById("restart").style.display="none";
  document.getElementById("score").textContent=0;
  place();draw();clearInterval(timer);timer=setInterval(step,150);
 }
